@@ -12,6 +12,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.denm.matriculas.modelo.entidad.Matricula;
+import com.denm.matriculas.servicio.ICursoServicio;
+import com.denm.matriculas.servicio.IEstudianteServicio;
 import com.denm.matriculas.servicio.IMatriculaServicio;
 
 @RestController
@@ -19,25 +21,28 @@ import com.denm.matriculas.servicio.IMatriculaServicio;
 public class MatriculaControlador {
 
     @Autowired
+    private ICursoServicio servicioCurso;
+    @Autowired
+    private IEstudianteServicio servicioEstudiante;
+    @Autowired
     private IMatriculaServicio servicioMatricula;
-
     @GetMapping
-    public List<Matricula> listarMatricula() {
-        return servicioMatricula.listarMatricula();
+    public List <Matricula> listarMatricula(){
+    	return servicioMatricula.listarMatricula();
     }
-
     @PostMapping
-    public Matricula crearMatricula(@RequestBody Matricula matricula) {
-        return servicioMatricula.insertarMatricula(matricula);
+    public Matricula insertarMatricula(@RequestBody  Matricula matricula) {
+        if(matricula.getFkIdCurso() != null &&
+        		matricula.getFkIdCurso().getIdCurso() > 0 &&
+        		matricula.getFkIdEstudiante() != null &&
+        		matricula.getFkIdEstudiante().getIdEstudiante() > 0) {
+        	Curso curso = servicioCurso.editarCurso(
+        			matricula.getFkIdCurso().getIdCurso());
+        	
+        }
+        	
+        
     }
-
-    @GetMapping("/{id}")
-    public Matricula editarMatricula(@PathVariable int id) {
-        return servicioMatricula.editarMatricula(id);
-    }
-
-    @DeleteMapping("/{id}")
-    public void eliminarMatricula(@PathVariable int id) {
-        servicioMatricula.eliminarMatricula(id);
-    }
+    
+    
 }
